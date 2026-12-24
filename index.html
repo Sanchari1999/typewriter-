@@ -434,9 +434,13 @@ function cleanInto(src,dst){
   if(/^(SCRIPT|STYLE|META|LINK|TITLE|HEAD|SVG|IMG|IFRAME|OBJECT|EMBED|VIDEO|AUDIO|CANVAS|TEMPLATE|NOSCRIPT|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(tg)||tg.includes(':'))continue;
   if(tg==='DIV'){if([...n.children].some(c=>BLOCK.test(c.tagName)))cleanInto(n,dst);else{const p=document.createElement('p');cleanInto(n,p);dst.appendChild(p)}continue}
   const to=OK_TAGS[tg];
-  if(!to){cleanInto(n,dst);continue}
+  const need={TBODY:/^(TABLE)$/,TR:/^(TABLE|TBODY)$/,TD:/^TR$/,TH:/^TR$/}[to];
+  if(!to||(need&&!need.test(dst.tagName||''))){cleanInto(n,dst);continue}
+  if(to==='LI'&&!/^(UL|OL)$/.test(dst.tagName||'')){const p=document.createElement('p');cleanInto(n,p);dst.appendChild(p);continue}
   const el=document.createElement(to);const ind=n.getAttribute('data-indent');if(ind&&/^[1-6]$/.test(ind))el.setAttribute('data-indent',ind);
-  if(to!=='BR')cleanInto(n,el);dst.appendChild(el);
+  if(to!=='BR')cleanInto(n,el);
+  if(to==='TABLE'){if(!el.querySelector('tr'))continue;if(!el.querySelector('tbody')){const tb=document.createElement('tbody');tb.append(...el.childNodes);el.appendChild(tb)}}
+  dst.appendChild(el);
  }}
 function sanitize(html){const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');const box=document.createElement('div');cleanInto(d.body,box);return box.innerHTML}
 
