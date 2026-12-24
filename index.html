@@ -51,7 +51,7 @@ body.p1{--paper:#f3efe7;--ink:#3c3631}body.p2{--paper:#ddcfb0;--ink:#4a3a28}
 #t blockquote{margin:0 0 .55em;padding-left:1em;border-left:2px solid rgba(58,47,40,.35);color:rgba(58,47,40,.82)}
 #t table{border-collapse:collapse;width:100%;margin:.3em 0 .8em;font-size:.86em;line-height:1.5}
 #t th,#t td{border:1px solid rgba(58,47,40,.38);padding:.35em .6em;vertical-align:top;text-align:left;min-width:3em}
-#t th{background:rgba(58,47,40,.06);font-weight:400;text-decoration:underline;text-underline-offset:3px}
+#t th{background:rgba(58,47,40,.08);font-weight:400;letter-spacing:.04em}
 #t [data-indent="1"]{margin-left:2em}#t [data-indent="2"]{margin-left:4em}#t [data-indent="3"]{margin-left:6em}#t [data-indent="4"]{margin-left:8em}#t [data-indent="5"]{margin-left:10em}#t [data-indent="6"]{margin-left:12em}
 #t.empty::before{content:'Start typing…';display:block;height:0;color:rgba(58,47,40,.38);pointer-events:none}
 #t::-webkit-scrollbar{display:none}
@@ -103,7 +103,7 @@ body.p1{--paper:#f3efe7;--ink:#3c3631}body.p2{--paper:#ddcfb0;--ink:#4a3a28}
  background:linear-gradient(#e6dcc8,#b9ab92 70%,#6e6253);margin-top:calc(var(--ks) * .1)}
 
 /* formatting strip on the machine */
-#fmt{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:calc(var(--ly) + var(--lh) * .5 + 56px);
+#fmt{position:absolute;z-index:5;left:0;right:0;margin:0 auto;width:max-content;top:calc(var(--ly) + var(--lh) * .5 + 56px);
  display:flex;align-items:center;gap:2px;padding:4px;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;
  border-radius:14px;background:rgba(14,11,9,.78);border:1px solid rgba(201,169,110,.22);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px rgba(255,235,200,.05)}
 #fmt::-webkit-scrollbar{display:none}
@@ -435,7 +435,8 @@ function cleanInto(src,dst){
   if(tg==='DIV'){if([...n.children].some(c=>BLOCK.test(c.tagName)))cleanInto(n,dst);else{const p=document.createElement('p');cleanInto(n,p);dst.appendChild(p)}continue}
   const to=OK_TAGS[tg];
   const need={TBODY:/^(TABLE)$/,TR:/^(TABLE|TBODY)$/,TD:/^TR$/,TH:/^TR$/}[to];
-  if(!to||(need&&!need.test(dst.tagName||''))){cleanInto(n,dst);continue}
+  if(!to){cleanInto(n,dst);continue}
+  if(need&&!need.test(dst.tagName||'')){if(n.textContent.trim()){const p=document.createElement('p');p.textContent=n.textContent.trim();dst.appendChild(p)}continue}
   if(to==='LI'&&!/^(UL|OL)$/.test(dst.tagName||'')){const p=document.createElement('p');cleanInto(n,p);dst.appendChild(p);continue}
   const el=document.createElement(to);const ind=n.getAttribute('data-indent');if(ind&&/^[1-6]$/.test(ind))el.setAttribute('data-indent',ind);
   if(to!=='BR')cleanInto(n,el);
@@ -495,6 +496,8 @@ function place(smooth){
   const r=sel.getRangeAt(0).cloneRange();r.collapse(false);let rc=r.getClientRects()[0];
   if(!rc||!rc.height){let n=r.startContainer;if(n.nodeType===3)n=n.parentNode;if(n===t)n=t.childNodes[r.startOffset]||t.lastChild;if(n&&n.nodeType===3)n=n.parentNode;
    if(n&&n.getBoundingClientRect){const bb=n.getBoundingClientRect();rc={top:bb.top,height:Math.min(bb.height||lh,lh*1.6)}}}
+  const tb=(r.startContainer.nodeType===3?r.startContainer.parentNode:r.startContainer).closest?.('table');
+  if(tb&&t.contains(tb)){const bb=tb.getBoundingClientRect();rc={top:bb.bottom-lh,height:lh}}
   if(rc){const er=t.getBoundingClientRect();lineH=Math.max(lh,rc.height+6);const top=rc.top-Math.max(0,(lineH-rc.height)/2);
    const want=Math.max(0,Math.round(top-er.top+t.scrollTop-target));
    if(Math.abs(t.scrollTop-want)>1)t.scrollTo({top:want,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
