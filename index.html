@@ -4,217 +4,288 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Typewriter</title>
-<meta name="claude:search" content="A distraction-free writing page made to feel like typing on an old typewriter at night. The room is dim, a slim brass lamp lights the line you are typing, and the text is set in a typewriter font with optional key and bell sounds. It has a daily word goal, a writing sprint timer, soft rain and fireplace ambience, a no-backspace flow mode and writing prompts. Writing saves itself in the browser, can sync each sheet to a private GitHub repository, and can be downloaded as text or Markdown. Similar to a focus-mode or zen writing app.">
+<meta name="claude:search" content="A distraction-free writing page made to feel like typing on an old typewriter at night. A sheet of paper rises from a typewriter's black roller on a dark wooden desk, a brass lamp lights the line you are typing, and the keys move as you type. It has a daily word goal, a writing sprint timer, soft rain and fireplace ambience, a no-backspace flow mode and writing prompts. Writing saves itself in the browser, can sync each sheet to a private GitHub repository, and can be downloaded as text or Markdown. Similar to a focus-mode or zen writing app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--room:#130f0c;--paper:#e8e0cf;--ink:#463c33;--brass:#c8a970;--soft:#cdbfa6;--muted:#9a8d79;--glow:255,212,158;--vh:100vh;--ly:62vh;--fs:19px;--font:'Special Elite','Courier Prime','Courier New',monospace}
+:root{color-scheme:dark;--paper:#ece3cf;--ink:#3a2f28;--brass:#c9a96e;--soft:#d6c8ae;--muted:#978a75;--glow:255,208,148;
+ --vh:100vh;--ly:62vh;--fs:19px;--lh:34px;--pw:min(700px,calc(100vw - 28px));
+ --ks:clamp(24px,calc((100vw - 64px)/12),46px);--font:'Special Elite','Courier Prime','Courier New',monospace}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--room);overflow:hidden}
+html,body{margin:0;height:100%;background:#0d0a08;overflow:hidden}
 body{color:var(--soft);font:14px/1.5 Inter,system-ui,sans-serif}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,textarea:focus-visible{outline:1px solid rgba(200,169,112,.7);outline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:1px solid rgba(201,169,110,.75);outline-offset:3px}
+body.p1{--paper:#f3efe7;--ink:#3c3631}body.p2{--paper:#ddcfb0;--ink:#4a3a28}
 
+/* the desk: dark walnut, a pool of warm light around the typewriter */
 #desk{position:fixed;left:0;right:0;top:0;height:var(--vh);overflow:hidden;
- background:radial-gradient(110% 70% at 50% 92%,#32281f 0%,#221b15 38%,#130f0c 78%)}
-#t{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(700px,calc(100% - 28px));
- margin:0;border:0;resize:none;outline:none;overflow-y:scroll;scrollbar-width:none;
- padding:62vh clamp(22px,8vw,84px) 40vh;
- font-family:var(--font);font-size:var(--fs);line-height:1.8;color:var(--ink);caret-color:#8a4a2a;letter-spacing:.01em;
- text-shadow:0 0 .4px rgba(70,60,51,.55);
- background-color:var(--paper);
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-  linear-gradient(90deg,rgba(120,90,50,.06),transparent 6%,transparent 94%,rgba(120,90,50,.06));
- box-shadow:0 0 0 1px rgba(255,240,215,.05),0 50px 120px rgba(0,0,0,.45),0 12px 30px rgba(0,0,0,.22);
- -webkit-tap-highlight-color:transparent}
-#t::-webkit-scrollbar{display:none}
-#t::placeholder{color:rgba(70,60,51,.35);font-style:italic}
-#t::selection{background:rgba(200,169,112,.35)}
-
-/* soft lamplight around the typing line; the rest of the room fades rather than goes black */
-#dark{position:absolute;inset:0;pointer-events:none;transition:background .8s ease;
  background:
-  radial-gradient(ellipse min(70vw,620px) 24vh at 50% var(--ly),rgba(var(--glow),.11),rgba(var(--glow),.035) 55%,transparent 80%),
-  radial-gradient(ellipse min(82vw,720px) 34vh at 50% var(--ly),rgba(20,16,13,0) 0%,rgba(20,16,13,.22) 33%,rgba(20,16,13,.55) 62%,rgba(20,16,13,.76) 100%)}
-.l1 #dark{background:
-  radial-gradient(ellipse min(56vw,460px) 15vh at 50% var(--ly),rgba(var(--glow),.09),transparent 80%),
-  radial-gradient(ellipse min(64vw,540px) 20vh at 50% var(--ly),rgba(20,16,13,0) 0%,rgba(20,16,13,.45) 45%,rgba(20,16,13,.85) 90%)}
-.l2 #dark{background:radial-gradient(ellipse 100vw 80vh at 50% var(--ly),rgba(var(--glow),.05),rgba(26,21,17,.1) 70%,rgba(26,21,17,.22))}
-#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 85% at 50% 55%,transparent 50%,rgba(6,4,3,.55))}
-#grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+  radial-gradient(70% 55% at 50% calc(var(--ly) + 8vh),rgba(255,196,128,.13),transparent 70%),
+  repeating-linear-gradient(91deg,rgba(255,225,190,.018) 0 1px,transparent 1px 5px,rgba(0,0,0,.05) 5px 6px,transparent 6px 13px),
+  linear-gradient(180deg,#0a0806 0%,#140f0b 45%,#231912 100%)}
 
-/* slim brass piano lamp at the foot of the page */
-#lamp{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:200px;height:58px;padding:0;z-index:3;
- -webkit-tap-highlight-color:transparent}
+/* the sheet: rises out of the darkness, disappears into the roller */
+#t{position:absolute;z-index:1;top:0;bottom:0;left:50%;transform:translateX(-50%);width:var(--pw);
+ margin:0;border:0;resize:none;outline:none;overflow-y:scroll;scrollbar-width:none;
+ padding:62vh clamp(22px,8vw,82px) 40vh;
+ font-family:var(--font);font-size:var(--fs);line-height:1.8;color:var(--ink);caret-color:#8a3f22;letter-spacing:.012em;
+ text-shadow:0 0 .45px rgba(58,47,40,.6);
+ background-color:var(--paper);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(90deg,rgba(110,80,45,.10),transparent 5%,transparent 95%,rgba(110,80,45,.10));
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.14) 9%,rgba(0,0,0,.55) calc(var(--ly) - 36vh),#000 calc(var(--ly) - 12vh),#000 calc(var(--ly) + var(--lh) * .5 + 6px),transparent calc(var(--ly) + var(--lh) * .5 + 7px));
+ mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.14) 9%,rgba(0,0,0,.55) calc(var(--ly) - 36vh),#000 calc(var(--ly) - 12vh),#000 calc(var(--ly) + var(--lh) * .5 + 6px),transparent calc(var(--ly) + var(--lh) * .5 + 7px))}
+.l2 #t{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.6) 0,#000 25%,#000 calc(var(--ly) + var(--lh) * .5 + 6px),transparent calc(var(--ly) + var(--lh) * .5 + 7px));
+ mask-image:linear-gradient(to bottom,rgba(0,0,0,.6) 0,#000 25%,#000 calc(var(--ly) + var(--lh) * .5 + 6px),transparent calc(var(--ly) + var(--lh) * .5 + 7px))}
+#t::-webkit-scrollbar{display:none}
+#t::placeholder{color:rgba(58,47,40,.38)}
+#t::selection{background:rgba(201,169,110,.35)}
+
+/* lamplight */
+#dark{position:absolute;inset:0;z-index:2;pointer-events:none;transition:background .8s ease;
+ background:
+  radial-gradient(ellipse min(78vw,720px) 26vh at 50% var(--ly),rgba(var(--glow),.12),rgba(var(--glow),.04) 55%,transparent 78%),
+  radial-gradient(ellipse min(96vw,980px) 52vh at 50% var(--ly),transparent 0,rgba(9,6,4,.18) 40%,rgba(9,6,4,.62) 80%,rgba(9,6,4,.82))}
+.l1 #dark{background:
+  radial-gradient(ellipse min(60vw,520px) 16vh at 50% var(--ly),rgba(var(--glow),.09),transparent 80%),
+  radial-gradient(ellipse min(72vw,640px) 30vh at 50% var(--ly),transparent 0,rgba(9,6,4,.4) 45%,rgba(9,6,4,.86) 90%)}
+.l2 #dark{background:radial-gradient(ellipse 110vw 90vh at 50% var(--ly),rgba(var(--glow),.05),rgba(9,6,4,.12) 70%,rgba(9,6,4,.3))}
+
+/* paper bail, roller and knobs */
+#bail{position:absolute;z-index:3;left:50%;transform:translateX(-50%);pointer-events:none;
+ top:calc(var(--ly) + var(--lh) * .5 - 4px);width:calc(var(--pw) + 34px);height:8px;border-radius:4px;
+ background:repeating-linear-gradient(90deg,rgba(35,28,22,.55) 0 1px,transparent 1px 10px) 0 0/100% 3px no-repeat,
+  linear-gradient(#f4ecdf,#c3b7a3 40%,#7a6e60 58%,#d7cdbc);
+ box-shadow:0 3px 5px rgba(0,0,0,.5)}
+#bail::before,#bail::after{content:'';position:absolute;top:-3px;width:24px;height:14px;border-radius:7px;
+ background:linear-gradient(#3d3630,#13100e);box-shadow:0 2px 3px rgba(0,0,0,.55)}
+#bail::before{left:24%}#bail::after{right:24%}
+#platen{position:absolute;z-index:3;left:50%;transform:translateX(-50%);pointer-events:none;
+ top:calc(var(--ly) + var(--lh) * .5 + 4px);width:calc(var(--pw) + 56px);height:42px;border-radius:21px;
+ background:linear-gradient(#3a322b 0%,#1b1612 28%,#0c0907 58%,#1d1814 84%,#2b241e);
+ box-shadow:0 16px 28px rgba(0,0,0,.6),inset 0 1px rgba(255,235,200,.12)}
+#platen::before,#platen::after{content:'';position:absolute;top:3px;width:44px;height:36px;border-radius:12px;
+ background:radial-gradient(circle at 42% 32%,#f6eedd,#bcae95 38%,#726555 72%,#3a3229);box-shadow:0 5px 9px rgba(0,0,0,.55)}
+#platen::before{left:-48px}#platen::after{right:-48px}
+
+/* the machine and its keys */
+#body{position:absolute;z-index:3;left:50%;transform:translateX(-50%);pointer-events:none;
+ top:calc(var(--ly) + var(--lh) * .5 + 38px);bottom:-30px;width:min(980px,calc(100vw + 40px));border-radius:40px 40px 0 0;
+ background:linear-gradient(#221b16,#130f0c 26%,#0b0907);
+ box-shadow:0 -1px 0 rgba(201,169,110,.32),inset 0 1px 0 rgba(255,235,200,.07),0 -24px 60px rgba(0,0,0,.55)}
+#body::before{content:'';position:absolute;left:8%;right:8%;top:14px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,169,110,.35),transparent)}
+#keys{display:flex;flex-direction:column;align-items:center;gap:calc(var(--ks) * .26);padding-top:calc(16px + var(--ks) * .5)}
+.krow{display:flex;gap:calc(var(--ks) * .22)}
+.krow:nth-child(2){transform:translateX(calc(var(--ks) * .3))}.krow:nth-child(3){transform:translateX(calc(var(--ks) * .7))}
+.k{width:var(--ks);height:var(--ks);border-radius:50%;display:grid;place-items:center;
+ font:calc(var(--ks) * .38)/1 'Special Elite',monospace;color:#2e261f;
+ background:radial-gradient(circle at 50% 40%,#f5eddd,#ddd1ba 58%,#a99a80 70%,#2b231d 72%,#5a4f44 80%,#16120f 92%);
+ box-shadow:0 calc(var(--ks) * .14) calc(var(--ks) * .16) rgba(0,0,0,.6);transition:transform .06s ease-out,box-shadow .06s}
+.k.down{transform:translateY(3px) scale(.95);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.k.space{width:calc(var(--ks) * 6.4);height:calc(var(--ks) * .52);border-radius:calc(var(--ks) * .3);
+ background:linear-gradient(#e6dcc8,#b9ab92 70%,#6e6253);margin-top:calc(var(--ks) * .1)}
+
+/* the lamp */
+#lamp{position:absolute;z-index:4;padding:0;width:150px;height:190px;
+ left:calc(50% - var(--pw) / 2 - 128px);top:calc(var(--ly) - 150px)}
 #lamp svg{display:block;width:100%;height:100%;overflow:visible}
 #lamp .bulb{transition:opacity .6s}
-.l1 #lamp .bulb{opacity:.6}.l2 #lamp .bulb{opacity:.35}
-#beam{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:min(96vw,760px);
- height:calc(var(--vh) - var(--ly) + 30px);pointer-events:none;opacity:.5;transition:opacity .8s;filter:blur(8px);
- background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(var(--glow),.12),transparent 72%);
- clip-path:polygon(40% 100%,60% 100%,100% 0,0 0)}
-.l1 #beam{opacity:.28}.l2 #beam{opacity:.12}
-.kb #lamp,.kb #beam{display:none}
+.l1 #lamp .bulb{opacity:.55}.l2 #lamp .bulb{opacity:.3}
+@media (max-width:1000px){#lamp{display:none}}
+.kb #body,.kb #lamp{display:none}
+#vig{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse 90% 90% at 50% 58%,transparent 52%,rgba(5,3,2,.55))}
+#grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
 
-/* controls: a quiet floating bar */
-#bar{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;
- display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px;max-width:calc(100% - 20px);
- padding:5px 6px 5px 18px;border-radius:999px;transition:opacity .6s;
- background:rgba(36,29,24,.55);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
- border:1px solid rgba(255,236,205,.08);box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.typing #bar{opacity:.08}
-#bar:hover,#bar:focus-within{opacity:1}
-#name{font:italic 500 19px/1 'Cormorant Garamond',Georgia,serif;color:#dccaa6;margin-right:8px}
-#st{font-size:12px;color:var(--muted);margin-right:6px;white-space:nowrap}
-#bar button{min-height:38px;min-width:38px;padding:6px 11px;border-radius:999px;font-size:13px;color:var(--soft)}
-#bar button:hover{background:rgba(255,236,205,.07)}
-#bar button[aria-pressed=false]{color:#7f7464}
-.sep{width:1px;height:18px;background:rgba(255,236,205,.1);margin:0 2px}
+/* top bar */
+#bar{position:fixed;z-index:6;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;
+ padding:max(14px,env(safe-area-inset-top)) clamp(14px,3vw,28px) 12px;pointer-events:none;transition:opacity .6s}
+#bar>*{pointer-events:auto}
+.typing #bar{opacity:.1}#bar:hover,#bar:focus-within{opacity:1}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#name{font:italic 500 24px/1 'Cormorant Garamond',Georgia,serif;color:#dcc59b}
+#st{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tools{display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;
+ background:rgba(28,22,18,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,236,205,.07)}
+.ic{display:inline-flex;align-items:center;gap:7px;min-height:38px;min-width:38px;justify-content:center;padding:0 12px;border-radius:999px;font-weight:500;font-size:13px;color:var(--soft)}
+.ic svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic:hover{background:rgba(255,236,205,.07)}
+#snd{padding:0 11px}#snd[aria-pressed=false]{color:#7a6f60}#snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
+#tm{font-variant-numeric:tabular-nums;color:#e8d09e;box-shadow:inset 0 0 0 1px rgba(201,169,110,.4)}
+@media (max-width:560px){.ic span{display:none}.ic{padding:0 10px}.brand{flex-direction:column;gap:3px}#name{font-size:21px}}
 
-.side{position:fixed;z-index:8;top:0;right:0;height:100%;width:min(360px,100%);padding:22px 22px 30px;overflow-y:auto;
- background:rgba(30,25,21,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
- border-left:1px solid rgba(255,236,205,.07);transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.7,.2,1);
- box-shadow:-30px 0 80px rgba(0,0,0,.35)}
+/* side panels */
+.side{position:fixed;z-index:8;top:0;right:0;height:100%;width:min(390px,100%);padding:24px 24px 36px;overflow-y:auto;
+ background:rgba(22,17,14,.93);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+ border-left:1px solid rgba(255,236,205,.07);transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.75,.2,1);box-shadow:-30px 0 90px rgba(0,0,0,.45)}
 .side.open{transform:none}
-.side h2{font:italic 500 23px/1.2 'Cormorant Garamond',Georgia,serif;color:#dccaa6;margin:6px 0 14px}
-.side .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.pill{border:1px solid rgba(200,169,112,.28);border-radius:999px;padding:9px 15px;min-height:42px;font-size:13px;color:var(--soft)}
+.side h1{font:italic 500 34px/1 'Cormorant Garamond',Georgia,serif;color:#e2cc9f;margin:4px 0 18px}
+.side section{padding:18px 0 6px;border-top:1px solid rgba(255,236,205,.07)}
+.side h2{font:italic 500 21px/1.2 'Cormorant Garamond',Georgia,serif;color:#d9c39a;margin:0 0 12px}
+.side .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.side label{display:block;font-size:12px;color:var(--muted);margin-bottom:12px}
+.side input:not([type=range]){display:block;width:100%;margin-top:5px;padding:11px 13px;font:16px Inter,system-ui,sans-serif;color:#efe4cc;
+ background:rgba(0,0,0,.28);border:1px solid rgba(255,236,205,.1);border-radius:11px}
+.side input[type=range]{width:100%;accent-color:#c9a96e;margin:8px 0 0}
+.seg{display:flex;gap:3px;padding:3px;margin-bottom:12px;border-radius:13px;background:rgba(0,0,0,.28);border:1px solid rgba(255,236,205,.07)}
+.seg button{flex:1;min-height:40px;padding:0 6px;border-radius:10px;font-size:13px;font-weight:500;color:var(--soft)}
+.seg button:hover{background:rgba(255,236,205,.05)}
+.seg button[aria-pressed=true]{background:rgba(201,169,110,.2);color:#f4e4bf;box-shadow:inset 0 0 0 1px rgba(201,169,110,.45)}
+.pill{border:1px solid rgba(201,169,110,.3);border-radius:999px;padding:9px 15px;min-height:42px;font-size:13px;font-weight:500;color:var(--soft)}
 .pill:hover{background:rgba(255,236,205,.06)}
-#list{list-style:none;margin:0;padding:0}
-#list li{border-top:1px solid rgba(255,236,205,.07);padding:8px 0;display:flex;gap:8px;align-items:center}
-#list li.cur .open b{color:#e6cf9f}
-#list .open{flex:1;text-align:left;min-height:44px}
+.pill.main{background:rgba(201,169,110,.18);border-color:rgba(201,169,110,.55);color:#f4e4bf}
+.pill[aria-pressed=true]{background:rgba(201,169,110,.2);border-color:rgba(201,169,110,.6);color:#f4e4bf}
+.close{position:absolute;top:14px;right:14px;min-width:44px;min-height:44px;font-size:24px;color:var(--muted);border-radius:50%}
+.close:hover{background:rgba(255,236,205,.06)}
+.big{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.big b{font:italic 500 48px/1 'Cormorant Garamond',Georgia,serif;color:#f0dcae;font-variant-numeric:lining-nums}
+.big span{color:var(--muted);font-size:13px}
+.meter{height:4px;border-radius:2px;background:rgba(255,236,205,.08);overflow:hidden;margin:4px 0 10px}
+.meter i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#9c7f4b,#e2c58c);transition:width .6s}
+.ghs{font-size:13px;line-height:1.6;color:var(--soft);margin:0 0 12px}
+.ghs.bad{color:#e3a487}.ghs.good{color:#cfd9a8}
+p.hint,.note{font-size:12.5px;color:var(--muted);line-height:1.6;margin:-4px 0 12px}
+.spark{font:16px/1.6 'Special Elite',monospace;color:#e6d8bb;margin:0 0 12px;padding:14px 16px;border-radius:12px;background:rgba(236,227,207,.06);border:1px solid rgba(236,227,207,.08)}
+#list{list-style:none;margin:0 0 8px;padding:0}
+#list li{border-top:1px solid rgba(255,236,205,.06);padding:6px 0;display:flex;gap:8px;align-items:center}
+#list li:first-child{border-top:0}
+#list li.cur .open b{color:#ecd5a3}
+#list .open{flex:1;text-align:left;min-height:48px;padding:4px 0}
 #list .open b{display:block;font-weight:400;font-family:'Special Elite',monospace;font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #list .open small{color:var(--muted);font-size:12px}
-#list .del{color:var(--muted);font-size:12px;min-height:44px;padding:0 6px}
-#list .del:hover{color:#d9967a}
-#note{font-size:12px;color:var(--muted);margin-top:20px;line-height:1.6}
-.side label{display:block;font-size:12px;color:var(--muted);margin-bottom:10px}
-.side input:not([type=range]){display:block;width:100%;margin-top:4px;padding:10px 12px;font:16px Inter,system-ui,sans-serif;color:#eadfc8;
- background:rgba(0,0,0,.25);border:1px solid rgba(255,236,205,.12);border-radius:10px}
-.side input:focus{outline:1px solid rgba(200,169,112,.7);border-color:transparent}
-.ghs{font-size:13px;line-height:1.55;color:var(--soft);margin:0 0 12px}
-.ghs.bad{color:#e0a184}.ghs.good{color:#cbd6a4}
-.close{position:absolute;top:12px;right:12px;min-width:44px;min-height:44px;font-size:22px;color:var(--muted)}
+#list .del{color:var(--muted);font-size:12px;min-height:44px;padding:0 8px;border-radius:8px}
+#list .del:hover{color:#dc987b}
 
-body.p1{--paper:#f3efe7;--ink:#3e3832}body.p2{--paper:#d9cbac;--ink:#4b3b29}
-.side input[type=range]{width:100%;accent-color:#c8a970;margin:6px 0 0}
-.pill[aria-pressed=true]{background:rgba(200,169,112,.18);border-color:rgba(200,169,112,.65);color:#f2e2bd}
-.side p.hint{font-size:12.5px;color:var(--muted);margin:-6px 0 10px;line-height:1.55}
-.spark{font:16px/1.55 'Special Elite',monospace;color:#e3d5b8;margin:0 0 12px;padding:12px 14px;border-left:2px solid rgba(200,169,112,.5);background:rgba(0,0,0,.18);border-radius:0 8px 8px 0}
-#goal{position:fixed;left:0;bottom:0;height:2px;width:0;z-index:4;pointer-events:none;transition:width .8s ease;
- background:linear-gradient(90deg,rgba(200,169,112,0),rgba(200,169,112,.75));box-shadow:0 0 10px rgba(255,212,158,.35)}
-#goal.full{background:linear-gradient(90deg,rgba(203,214,164,.2),rgba(203,214,164,.85))}
-#tm{font-variant-numeric:tabular-nums;color:#e6cf9f!important;border:1px solid rgba(200,169,112,.35)!important}
+#goal{position:fixed;left:0;bottom:0;height:2px;width:0;z-index:6;pointer-events:none;transition:width .8s ease;
+ background:linear-gradient(90deg,rgba(201,169,110,0),rgba(226,197,140,.85));box-shadow:0 0 12px rgba(255,208,148,.4)}
+#goal.full{background:linear-gradient(90deg,rgba(207,217,168,.15),rgba(207,217,168,.9))}
+#toast{position:fixed;z-index:9;left:50%;top:calc(var(--ly) - 120px);transform:translateX(-50%);background:rgba(28,22,18,.88);color:#efe4cc;
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,236,205,.1);border-radius:999px;
+ padding:9px 18px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .4s;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+#m{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;
+ font-family:var(--font);font-size:var(--fs);line-height:1.8;letter-spacing:.012em}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}html,body{height:auto;overflow:visible;background:#fff}
  #print{display:block;white-space:pre-wrap;overflow-wrap:break-word;font-family:var(--font);font-size:12pt;line-height:1.7;color:#1e1a16}@page{margin:22mm}}
-#toast{position:fixed;z-index:9;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(36,29,24,.85);color:#eadfc8;
- -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
- border:1px solid rgba(255,236,205,.1);border-radius:999px;padding:9px 18px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .4s}
-#toast.on{opacity:1}
-#m{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;
- font-family:var(--font);font-size:var(--fs);line-height:1.8;letter-spacing:.01em}
-
-@keyframes warm{0%{opacity:0}30%{opacity:.5}100%{opacity:1}}
-#dark,#beam,#lamp .bulb{animation:warm 1.8s ease-out both}
-@media (prefers-reduced-motion:reduce){#dark,#beam,#lamp .bulb{animation:none}.side,#bar,#dark{transition:none}}
-@media (max-width:560px){#bar{padding-left:14px}#name{font-size:17px}#bar button{padding:6px 8px;font-size:12px}.wide{display:none}}
+@keyframes warm{0%{opacity:0}35%{opacity:.5}100%{opacity:1}}
+#dark,#lamp .bulb{animation:warm 1.8s ease-out both}
+@media (prefers-reduced-motion:reduce){#dark,#lamp .bulb{animation:none}.side,#bar,#dark,.k{transition:none}}
 </style>
 </head>
 <body>
 <div id="desk">
  <textarea id="t" spellcheck="false" autocapitalize="sentences" placeholder="Start typing…" aria-label="Your page"></textarea>
- <div id="beam"></div>
  <div id="dark"></div>
- <div id="vig"></div>
+ <div id="bail"></div>
+ <div id="platen"></div>
+ <div id="body"><div id="keys" aria-hidden="true"></div></div>
  <button id="lamp" title="Tap the lamp to dim it, or to switch the room light on" aria-label="Lamp brightness">
-  <svg viewBox="0 0 200 58" aria-hidden="true">
+  <svg viewBox="0 0 150 190" aria-hidden="true">
    <defs>
-    <radialGradient id="g" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#ffe6bd" stop-opacity=".85"/><stop offset=".45" stop-color="#ffc98a" stop-opacity=".28"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient>
-    <linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e2c48a"/><stop offset=".55" stop-color="#a9833f"/><stop offset="1" stop-color="#6d5023"/></linearGradient>
-    <filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#6d5124"/><stop offset=".45" stop-color="#e3c487"/><stop offset="1" stop-color="#7d5e2b"/></linearGradient>
+    <linearGradient id="sh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e8cb8f"/><stop offset=".6" stop-color="#9c7837"/><stop offset="1" stop-color="#5a4219"/></linearGradient>
+    <radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff0cf" stop-opacity=".9"/><stop offset=".35" stop-color="#ffcf8a" stop-opacity=".35"/><stop offset="1" stop-color="#ffb46a" stop-opacity="0"/></radialGradient>
    </defs>
-   <ellipse class="bulb" cx="100" cy="24" rx="96" ry="24" fill="url(#g)"/>
-   <path class="bulb" d="M46 27 Q100 15 154 27" fill="none" stroke="#fff1d6" stroke-width="3" filter="url(#soft)"/>
-   <path d="M40 27 Q100 13 160 27 L157 33 Q100 21 43 33 Z" fill="url(#b)"/>
-   <path d="M44 29.5 Q100 17 156 29.5" fill="none" stroke="rgba(255,240,210,.45)" stroke-width=".6"/>
-   <rect x="98.5" y="31" width="3" height="18" rx="1.5" fill="#8a6a35"/>
-   <ellipse cx="100" cy="51" rx="24" ry="4.2" fill="url(#b)"/>
-   <ellipse cx="100" cy="50" rx="18" ry="1.6" fill="rgba(255,240,210,.25)"/>
+   <ellipse class="bulb" cx="118" cy="66" rx="58" ry="40" fill="url(#gl)"/>
+   <path d="M40 190 L40 150 Q40 120 62 102 L96 70" fill="none" stroke="url(#br)" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="40" cy="150" r="4.5" fill="#c9a96e"/><circle cx="62" cy="102" r="4" fill="#c9a96e"/>
+   <g transform="rotate(38 104 56)"><path d="M78 40 Q104 22 130 40 L136 62 Q104 54 72 62 Z" fill="url(#sh)" stroke="#4a3714" stroke-width=".8"/>
+    <ellipse class="bulb" cx="104" cy="61" rx="31" ry="5" fill="#fff3d4"/></g>
   </svg>
  </button>
+ <div id="vig"></div>
 </div>
 
 <header id="bar">
- <span id="name">Typewriter</span>
- <span id="st"></span>
- <button id="tm" hidden title="Stop the timer"></button>
- <button id="snd" aria-pressed="true" title="Key sounds">Sound</button>
- <button id="fnt" class="wide" title="Switch typeface">Font</button>
- <button id="sm" class="wide" title="Smaller text" aria-label="Smaller text">A−</button>
- <button id="lg" class="wide" title="Larger text" aria-label="Larger text">A+</button>
- <span class="sep wide"></span>
- <button id="deskb" title="Goal, timer, ambience and more">Desk</button>
- <button id="menu" title="Sheets, download and copy">Sheets</button>
+ <div class="brand"><span id="name">Typewriter</span><span id="st"></span></div>
+ <div class="tools">
+  <button id="tm" class="ic" hidden title="Stop the timer"></button>
+  <button id="snd" class="ic" aria-pressed="true" title="Key sounds" aria-label="Key sounds">
+   <svg class="on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+   <svg class="off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+  </button>
+  <button id="deskb" class="ic" title="Goal, timer, ambience and more"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Desk</span></button>
+  <button id="menu" class="ic" title="Your sheets, download and GitHub"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/><path d="M4 6v15h12" opacity=".55"/></svg><span>Sheets</span></button>
+  <button id="fnt" hidden></button><button id="sm" hidden></button><button id="lg" hidden></button>
+ </div>
 </header>
 
 <aside id="panel" class="side" aria-label="Sheets">
  <button id="close" class="close" aria-label="Close">×</button>
- <h2>This sheet</h2>
- <div class="row">
-  <button class="pill" id="dtxt">Download .txt</button>
-  <button class="pill" id="dmd">Download .md</button>
-  <button class="pill" id="cp">Copy text</button>
- </div>
- <div class="row">
-  <button class="pill" id="new">New sheet</button>
-  <button class="pill" id="dall">Download all sheets</button>
- </div>
- <h2>Your sheets</h2>
- <label>Search your sheets<input id="find" type="search" autocomplete="off" spellcheck="false"></label>
- <ul id="list"></ul>
- <h2>Save to GitHub</h2>
- <div id="gh">
-  <p id="ghs" class="ghs">Not connected. Your writing is saved only in this browser.</p>
-  <form id="ghf" autocomplete="off">
-   <label>GitHub username<input id="gho" autocapitalize="off" spellcheck="false"></label>
-   <label>Private repository<input id="ghr" value="drafts" autocapitalize="off" spellcheck="false"></label>
-   <label>Access token<input id="ghk" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
-   <button class="pill" type="submit">Connect</button>
-  </form>
-  <div id="ghon" class="row" hidden>
-   <button class="pill" id="ghsync">Save to GitHub now</button>
-   <button class="pill" id="ghpull">Get latest from GitHub</button>
-   <button class="pill" id="ghoff">Disconnect</button>
+ <h1>Sheets</h1>
+ <section>
+  <h2>This sheet</h2>
+  <div class="row"><button class="pill main" id="new">New sheet</button><button class="pill" id="cp">Copy text</button></div>
+  <div class="row"><button class="pill" id="dtxt">Download .txt</button><button class="pill" id="dmd">Download .md</button><button class="pill" id="dall">Download all</button></div>
+ </section>
+ <section>
+  <h2>Your sheets</h2>
+  <label>Search<input id="find" type="search" autocomplete="off" spellcheck="false"></label>
+  <ul id="list"></ul>
+ </section>
+ <section>
+  <h2>Save to GitHub</h2>
+  <div id="gh">
+   <p id="ghs" class="ghs">Not connected. Your writing is saved only in this browser.</p>
+   <form id="ghf" autocomplete="off">
+    <label>GitHub username<input id="gho" autocapitalize="off" spellcheck="false"></label>
+    <label>Private repository<input id="ghr" value="drafts" autocapitalize="off" spellcheck="false"></label>
+    <label>Access token<input id="ghk" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <button class="pill main" type="submit">Connect</button>
+   </form>
+   <div id="ghon" class="row" hidden>
+    <button class="pill" id="ghsync">Save to GitHub now</button>
+    <button class="pill" id="ghpull">Get latest</button>
+    <button class="pill" id="ghoff">Disconnect</button>
+   </div>
   </div>
- </div>
- <p id="note">Everything saves on its own in this browser, and to GitHub once you connect. The token stays in this browser only. Deleting a sheet here leaves its GitHub copy in place.</p>
+  <p id="note" class="note">Everything saves on its own in this browser, and to GitHub once you connect. The token stays in this browser only. Deleting a sheet here leaves its GitHub copy in place.</p>
+ </section>
 </aside>
+
 <aside id="deskp" class="side" aria-label="Desk">
  <button id="close2" class="close" aria-label="Close">×</button>
- <h2>Today</h2>
- <p id="today" class="ghs"></p>
- <label>Daily goal in words, 0 for none<input id="goalin" type="number" min="0" step="50" inputmode="numeric"></label>
- <h2>Writing sprint</h2>
- <div class="row" id="sprints"><button class="pill" data-min="10">10 min</button><button class="pill" data-min="25">25 min</button><button class="pill" data-min="45">45 min</button><button class="pill" id="tmstop">Stop</button></div>
- <h2>Ambience</h2>
- <div class="row" id="amb"><button class="pill" data-a="off">Quiet</button><button class="pill" data-a="rain">Rain on the window</button><button class="pill" data-a="fire">Fireplace</button></div>
- <label>Volume<input id="vol" type="range" min="0" max="100"></label>
- <h2>Paper and type</h2>
- <div class="row" id="paper"><button class="pill" data-p="0">Cream</button><button class="pill" data-p="1">Ivory</button><button class="pill" data-p="2">Aged</button></div>
- <div class="row"><button class="pill" id="fe">Worn type</button><button class="pill" id="fp">Clean type</button><button class="pill" id="sm2" aria-label="Smaller text">A−</button><button class="pill" id="lg2" aria-label="Larger text">A+</button></div>
- <h2>Flow mode</h2>
- <p class="hint">Backspace and delete switch off, so you keep going now and edit later.</p>
- <div class="row"><button class="pill" id="flow">Flow mode off</button></div>
- <h2>Need a spark?</h2>
- <p id="spark" class="spark"></p>
- <div class="row"><button class="pill" id="spnext">Another one</button><button class="pill" id="spuse">Write with this</button></div>
- <h2>Page</h2>
- <div class="row"><button class="pill" id="fs">Full screen</button><button class="pill" id="pr">Print or save as PDF</button></div>
- <p class="ghs wide" style="font-size:12px;color:var(--muted)">On a laptop: Ctrl+S saves, Alt+N starts a new sheet, Ctrl+. opens this desk, Esc closes it.</p>
+ <h1>Desk</h1>
+ <section>
+  <h2>Today</h2>
+  <div class="big"><b id="tw">0</b><span id="tws">words today</span></div>
+  <div class="meter"><i id="meter"></i></div>
+  <p id="today" class="note"></p>
+  <label>Daily goal in words, 0 for none<input id="goalin" type="number" min="0" step="50" inputmode="numeric"></label>
+ </section>
+ <section>
+  <h2>Writing sprint</h2>
+  <div class="seg" id="sprints"><button data-min="10">10 min</button><button data-min="25">25 min</button><button data-min="45">45 min</button><button id="tmstop">Stop</button></div>
+ </section>
+ <section>
+  <h2>Light and sound</h2>
+  <div class="seg" id="lampseg"><button data-l="0">Lamp</button><button data-l="1">Dim</button><button data-l="2">Room light</button></div>
+  <div class="seg" id="amb"><button data-a="off">Quiet</button><button data-a="rain">Rain</button><button data-a="fire">Fireplace</button></div>
+  <label>Ambience volume<input id="vol" type="range" min="0" max="100"></label>
+ </section>
+ <section>
+  <h2>Paper and type</h2>
+  <div class="seg" id="paper"><button data-p="0">Cream</button><button data-p="1">Ivory</button><button data-p="2">Aged</button></div>
+  <div class="seg"><button id="fe">Worn type</button><button id="fp">Clean type</button><button id="sm2" aria-label="Smaller text">A−</button><button id="lg2" aria-label="Larger text">A+</button></div>
+ </section>
+ <section>
+  <h2>Flow mode</h2>
+  <p class="hint">Backspace and delete switch off, so you keep going now and edit later.</p>
+  <div class="row"><button class="pill" id="flow">Flow mode off</button></div>
+ </section>
+ <section>
+  <h2>Need a spark?</h2>
+  <p id="spark" class="spark"></p>
+  <div class="row"><button class="pill main" id="spuse">Write with this</button><button class="pill" id="spnext">Another one</button></div>
+ </section>
+ <section>
+  <h2>Page</h2>
+  <div class="row"><button class="pill" id="fs">Full screen</button><button class="pill" id="pr">Print or save as PDF</button></div>
+  <p class="note">On a laptop: Ctrl+S saves, Alt+N starts a new sheet, Ctrl+. opens this desk, Esc closes it.</p>
+ </section>
 </aside>
 <div id="goal" aria-hidden="true"></div>
 <div id="print" aria-hidden="true"></div>
@@ -243,7 +314,7 @@ function savePrefs(){store.set('tw.prefs',prefs)}
 function applyPrefs(){
  root.style.setProperty('--fs',prefs.fs+'px');
  root.style.setProperty('--font',prefs.font==='elite'?"'Special Elite','Courier Prime','Courier New',monospace":"'Courier Prime','Courier New',monospace");
- $('snd').setAttribute('aria-pressed',prefs.sound);$('snd').textContent=prefs.sound?'Sound on':'Sound off';
+ $('snd').setAttribute('aria-pressed',prefs.sound);$('snd').title=prefs.sound?'Key sounds on':'Key sounds off';
  $('fnt').textContent=prefs.font==='elite'?'Worn type':'Clean type';
  document.body.classList.remove('l0','l1','l2');document.body.classList.add('l'+prefs.lamp);
  document.body.classList.remove('p0','p1','p2');document.body.classList.add('p'+prefs.paper);
@@ -278,7 +349,7 @@ function place(smooth){
  m.textContent=t.value.slice(0,pos);const sp=document.createElement('span');sp.textContent='\u200b';m.appendChild(sp);
  const want=Math.max(0,sp.offsetTop-target);
  if(Math.abs(t.scrollTop-want)>1)t.scrollTo({top:want,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
- root.style.setProperty('--ly',(target+lh/2)+'px');
+ root.style.setProperty('--ly',(target+lh/2)+'px');root.style.setProperty('--lh',lh+'px');
 }
 function fit(){
  const v=window.visualViewport;
@@ -468,13 +539,15 @@ function goalUI(){
  bar.style.width=g?Math.min(100,w/g*100)+'%':'0';bar.classList.toggle('full',!!g&&w>=g);
  if(g&&w>=g&&store.get('tw.hit','')!==dayKey()){store.set('tw.hit',dayKey());if(prefs.sound)bell();toast('Today\'s goal reached: '+w+' words')}
  const mo=dayKey().slice(0,7),n=Object.keys(days).filter(k=>k.startsWith(mo)&&days[k].w>0).length;
- $('today').textContent=w+' words today'+(g?' of your '+g:'')+'. You wrote on '+n+' day'+(n===1?'':'s')+' this month.';
+ $('tw').textContent=w;$('tws').textContent=g?'of '+g+' words today':'words today';$('meter').style.width=g?Math.min(100,w/g*100)+'%':'0';
+ $('today').textContent='You wrote on '+n+' day'+(n===1?'':'s')+' this month.'+(g&&w>=g?' Today\'s goal is done.':'');
 }
 function deskUI(){
  $('goalin').value=prefs.goal;$('vol').value=prefs.vol;
  document.querySelectorAll('#amb [data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===prefs.amb));
  document.querySelectorAll('#paper [data-p]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===prefs.paper));
  $('fe').setAttribute('aria-pressed',prefs.font==='elite');$('fp').setAttribute('aria-pressed',prefs.font!=='elite');
+ document.querySelectorAll('#lampseg [data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===prefs.lamp));
  $('flow').setAttribute('aria-pressed',prefs.flow);$('flow').textContent=prefs.flow?'Flow mode on':'Flow mode off';
 }
 function panel2(open){$('deskp').classList.toggle('open',open);if(open){$('panel').classList.remove('open');goalUI();if(!$('spark').textContent)spark()}}
@@ -482,6 +555,7 @@ $('deskb').onclick=()=>panel2(true);$('close2').onclick=()=>panel2(false);
 $('goalin').addEventListener('change',()=>{prefs.goal=Math.max(0,parseInt($('goalin').value,10)||0);savePrefs();goalUI()});
 document.querySelectorAll('#paper [data-p]').forEach(b=>b.onclick=()=>{prefs.paper=+b.dataset.p;savePrefs();applyPrefs()});
 $('fe').onclick=()=>{prefs.font='elite';savePrefs();applyPrefs()};$('fp').onclick=()=>{prefs.font='prime';savePrefs();applyPrefs()};
+document.querySelectorAll('#lampseg [data-l]').forEach(b=>b.onclick=()=>{prefs.lamp=+b.dataset.l;savePrefs();applyPrefs()});
 $('sm2').onclick=()=>$('sm').click();$('lg2').onclick=()=>$('lg').click();
 
 /* sprint timer */
@@ -548,6 +622,13 @@ $('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitF
 document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'Leave full screen':'Full screen';setTimeout(fit,200)});
 $('pr').onclick=()=>{save();if(framed){toast('Printing works once the page is on GitHub.');return}$('print').textContent=t.value;panel2(false);setTimeout(()=>window.print(),50)};
 $('find').addEventListener('input',()=>list());
+
+/* ---------- the keys move as you type ---------- */
+const keyMap={};
+['QWERTYUIOP','ASDFGHJKL','ZXCVBNM',' '].forEach(r=>{const row=document.createElement('div');row.className='krow';
+ [...r].forEach(c=>{const k=document.createElement('span');k.className='k'+(c===' '?' space':'');k.textContent=c===' '?'':c;keyMap[c]=k;row.appendChild(k)});$('keys').appendChild(row)});
+function press(c){const el=keyMap[(c||'').toUpperCase()];if(!el)return;el.classList.remove('down');void el.offsetWidth;el.classList.add('down');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('down'),120)}
+t.addEventListener('input',e=>{if(e.data)press(e.data.slice(-1))});
 
 /* ---------- start ---------- */
 t.value=cur.text;
