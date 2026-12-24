@@ -497,7 +497,7 @@ function place(smooth){
   if(!rc||!rc.height){let n=r.startContainer;if(n.nodeType===3)n=n.parentNode;if(n===t)n=t.childNodes[r.startOffset]||t.lastChild;if(n&&n.nodeType===3)n=n.parentNode;
    if(n&&n.getBoundingClientRect){const bb=n.getBoundingClientRect();rc={top:bb.top,height:Math.min(bb.height||lh,lh*1.6)}}}
   const tb=(r.startContainer.nodeType===3?r.startContainer.parentNode:r.startContainer).closest?.('table');
-  if(tb&&t.contains(tb)){const bb=tb.getBoundingClientRect();rc={top:bb.bottom-lh,height:lh}}
+  if(tb&&t.contains(tb)){const bb=tb.getBoundingClientRect();rc={top:bb.bottom-lh+12,height:lh}}
   if(rc){const er=t.getBoundingClientRect();lineH=Math.max(lh,rc.height+6);const top=rc.top-Math.max(0,(lineH-rc.height)/2);
    const want=Math.max(0,Math.round(top-er.top+t.scrollTop-target));
    if(Math.abs(t.scrollTop-want)>1)t.scrollTo({top:want,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
