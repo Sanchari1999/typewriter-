@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Typewriter</title>
+<meta name="claude:search" content="A distraction-free writing page made to feel like typing on an old typewriter at night. The room is dim, a slim brass lamp lights the line you are typing, and the text is set in a typewriter font with optional key and bell sounds. Writing saves itself in the browser, can sync each sheet to a private GitHub repository, and can be downloaded as text or Markdown. Similar to a focus-mode or zen writing app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--room:#130f0c;--paper:#e8e0cf;--ink:#463c33;--brass:#c8a970;--soft:#cdbfa6;--muted:#9a8d79;--glow:255,212,158;--vh:100vh;--ly:62vh;--fs:19px;--font:'Special Elite','Courier Prime','Courier New',monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--room);overflow:hidden}
+body{color:var(--soft);font:14px/1.5 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:1px solid rgba(200,169,112,.7);outline-offset:3px}
+
+#desk{position:fixed;left:0;right:0;top:0;height:var(--vh);overflow:hidden;
+ background:radial-gradient(110% 70% at 50% 92%,#32281f 0%,#221b15 38%,#130f0c 78%)}
+#t{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(700px,calc(100% - 28px));
+ margin:0;border:0;resize:none;outline:none;overflow-y:scroll;scrollbar-width:none;
+ padding:62vh clamp(22px,8vw,84px) 40vh;
+ font-family:var(--font);font-size:var(--fs);line-height:1.8;color:var(--ink);caret-color:#8a4a2a;letter-spacing:.01em;
+ text-shadow:0 0 .4px rgba(70,60,51,.55);
+ background-color:var(--paper);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(90deg,rgba(120,90,50,.06),transparent 6%,transparent 94%,rgba(120,90,50,.06));
+ box-shadow:0 0 0 1px rgba(255,240,215,.05),0 50px 120px rgba(0,0,0,.45),0 12px 30px rgba(0,0,0,.22);
+ -webkit-tap-highlight-color:transparent}
+#t::-webkit-scrollbar{display:none}
+#t::placeholder{color:rgba(70,60,51,.35);font-style:italic}
+#t::selection{background:rgba(200,169,112,.35)}
+
+/* soft lamplight around the typing line; the rest of the room fades rather than goes black */
+#dark{position:absolute;inset:0;pointer-events:none;transition:background .8s ease;
+ background:
+  radial-gradient(ellipse min(70vw,620px) 24vh at 50% var(--ly),rgba(var(--glow),.11),rgba(var(--glow),.035) 55%,transparent 80%),
+  radial-gradient(ellipse min(82vw,720px) 34vh at 50% var(--ly),rgba(20,16,13,0) 0%,rgba(20,16,13,.22) 33%,rgba(20,16,13,.55) 62%,rgba(20,16,13,.76) 100%)}
+.l1 #dark{background:
+  radial-gradient(ellipse min(56vw,460px) 15vh at 50% var(--ly),rgba(var(--glow),.09),transparent 80%),
+  radial-gradient(ellipse min(64vw,540px) 20vh at 50% var(--ly),rgba(20,16,13,0) 0%,rgba(20,16,13,.45) 45%,rgba(20,16,13,.85) 90%)}
+.l2 #dark{background:radial-gradient(ellipse 100vw 80vh at 50% var(--ly),rgba(var(--glow),.05),rgba(26,21,17,.1) 70%,rgba(26,21,17,.22))}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 85% at 50% 55%,transparent 50%,rgba(6,4,3,.55))}
+#grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+
+/* slim brass piano lamp at the foot of the page */
+#lamp{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:200px;height:58px;padding:0;z-index:3;
+ -webkit-tap-highlight-color:transparent}
+#lamp svg{display:block;width:100%;height:100%;overflow:visible}
+#lamp .bulb{transition:opacity .6s}
+.l1 #lamp .bulb{opacity:.6}.l2 #lamp .bulb{opacity:.35}
+#beam{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:min(96vw,760px);
+ height:calc(var(--vh) - var(--ly) + 30px);pointer-events:none;opacity:.5;transition:opacity .8s;filter:blur(8px);
+ background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(var(--glow),.12),transparent 72%);
+ clip-path:polygon(40% 100%,60% 100%,100% 0,0 0)}
+.l1 #beam{opacity:.28}.l2 #beam{opacity:.12}
+.kb #lamp,.kb #beam{display:none}
+
+/* controls: a quiet floating bar */
+#bar{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px;max-width:calc(100% - 20px);
+ padding:5px 6px 5px 18px;border-radius:999px;transition:opacity .6s;
+ background:rgba(36,29,24,.55);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
+ border:1px solid rgba(255,236,205,.08);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.typing #bar{opacity:.08}
+#bar:hover,#bar:focus-within{opacity:1}
+#name{font:italic 500 19px/1 'Cormorant Garamond',Georgia,serif;color:#dccaa6;margin-right:8px}
+#st{font-size:12px;color:var(--muted);margin-right:6px;white-space:nowrap}
+#bar button{min-height:38px;min-width:38px;padding:6px 11px;border-radius:999px;font-size:13px;color:var(--soft)}
+#bar button:hover{background:rgba(255,236,205,.07)}
+#bar button[aria-pressed=false]{color:#7f7464}
+.sep{width:1px;height:18px;background:rgba(255,236,205,.1);margin:0 2px}
+
+#panel{position:fixed;z-index:8;top:0;right:0;height:100%;width:min(360px,100%);padding:22px 22px 30px;overflow-y:auto;
+ background:rgba(30,25,21,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+ border-left:1px solid rgba(255,236,205,.07);transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.7,.2,1);
+ box-shadow:-30px 0 80px rgba(0,0,0,.35)}
+#panel.open{transform:none}
+#panel h2{font:italic 500 23px/1.2 'Cormorant Garamond',Georgia,serif;color:#dccaa6;margin:6px 0 14px}
+#panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pill{border:1px solid rgba(200,169,112,.28);border-radius:999px;padding:9px 15px;min-height:42px;font-size:13px;color:var(--soft)}
+.pill:hover{background:rgba(255,236,205,.06)}
+#list{list-style:none;margin:0;padding:0}
+#list li{border-top:1px solid rgba(255,236,205,.07);padding:8px 0;display:flex;gap:8px;align-items:center}
+#list li.cur .open b{color:#e6cf9f}
+#list .open{flex:1;text-align:left;min-height:44px}
+#list .open b{display:block;font-weight:400;font-family:'Special Elite',monospace;font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .open small{color:var(--muted);font-size:12px}
+#list .del{color:var(--muted);font-size:12px;min-height:44px;padding:0 6px}
+#list .del:hover{color:#d9967a}
+#note{font-size:12px;color:var(--muted);margin-top:20px;line-height:1.6}
+#gh label{display:block;font-size:12px;color:var(--muted);margin-bottom:10px}
+#gh input{display:block;width:100%;margin-top:4px;padding:10px 12px;font:16px Inter,system-ui,sans-serif;color:#eadfc8;
+ background:rgba(0,0,0,.25);border:1px solid rgba(255,236,205,.12);border-radius:10px}
+#gh input:focus{outline:1px solid rgba(200,169,112,.7);border-color:transparent}
+.ghs{font-size:13px;line-height:1.55;color:var(--soft);margin:0 0 12px}
+.ghs.bad{color:#e0a184}.ghs.good{color:#cbd6a4}
+#close{position:absolute;top:12px;right:12px;min-width:44px;min-height:44px;font-size:22px;color:var(--muted)}
+
+#toast{position:fixed;z-index:9;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(36,29,24,.85);color:#eadfc8;
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ border:1px solid rgba(255,236,205,.1);border-radius:999px;padding:9px 18px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .4s}
+#toast.on{opacity:1}
+#m{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;
+ font-family:var(--font);font-size:var(--fs);line-height:1.8;letter-spacing:.01em}
+
+@keyframes warm{0%{opacity:0}30%{opacity:.5}100%{opacity:1}}
+#dark,#beam,#lamp .bulb{animation:warm 1.8s ease-out both}
+@media (prefers-reduced-motion:reduce){#dark,#beam,#lamp .bulb{animation:none}#panel,#bar,#dark{transition:none}}
+@media (max-width:560px){#bar{padding-left:14px}#name{font-size:17px}#bar button{padding:6px 8px;font-size:12px}.wide{display:none}}
+</style>
+</head>
+<body>
+<div id="desk">
+ <textarea id="t" spellcheck="false" autocapitalize="sentences" placeholder="Start typing…" aria-label="Your page"></textarea>
+ <div id="beam"></div>
+ <div id="dark"></div>
+ <div id="vig"></div>
+ <button id="lamp" title="Tap the lamp to dim it, or to switch the room light on" aria-label="Lamp brightness">
+  <svg viewBox="0 0 200 58" aria-hidden="true">
+   <defs>
+    <radialGradient id="g" cx="50%" cy="60%" r="55%"><stop offset="0" stop-color="#ffe6bd" stop-opacity=".85"/><stop offset=".45" stop-color="#ffc98a" stop-opacity=".28"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient>
+    <linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e2c48a"/><stop offset=".55" stop-color="#a9833f"/><stop offset="1" stop-color="#6d5023"/></linearGradient>
+    <filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="1.6"/></filter>
+   </defs>
+   <ellipse class="bulb" cx="100" cy="24" rx="96" ry="24" fill="url(#g)"/>
+   <path class="bulb" d="M46 27 Q100 15 154 27" fill="none" stroke="#fff1d6" stroke-width="3" filter="url(#soft)"/>
+   <path d="M40 27 Q100 13 160 27 L157 33 Q100 21 43 33 Z" fill="url(#b)"/>
+   <path d="M44 29.5 Q100 17 156 29.5" fill="none" stroke="rgba(255,240,210,.45)" stroke-width=".6"/>
+   <rect x="98.5" y="31" width="3" height="18" rx="1.5" fill="#8a6a35"/>
+   <ellipse cx="100" cy="51" rx="24" ry="4.2" fill="url(#b)"/>
+   <ellipse cx="100" cy="50" rx="18" ry="1.6" fill="rgba(255,240,210,.25)"/>
+  </svg>
+ </button>
+</div>
+
+<header id="bar">
+ <span id="name">Typewriter</span>
+ <span id="st"></span>
+ <button id="snd" aria-pressed="true" title="Key sounds">Sound</button>
+ <button id="fnt" class="wide" title="Switch typeface">Font</button>
+ <button id="sm" title="Smaller text" aria-label="Smaller text">A−</button>
+ <button id="lg" title="Larger text" aria-label="Larger text">A+</button>
+ <span class="sep wide"></span>
+ <button id="menu" title="Sheets, download and copy">Sheets</button>
+</header>
+
+<aside id="panel" aria-label="Sheets">
+ <button id="close" aria-label="Close">×</button>
+ <h2>This sheet</h2>
+ <div class="row">
+  <button class="pill" id="dtxt">Download .txt</button>
+  <button class="pill" id="dmd">Download .md</button>
+  <button class="pill" id="cp">Copy text</button>
+ </div>
+ <div class="row">
+  <button class="pill" id="new">New sheet</button>
+  <button class="pill" id="dall">Download all sheets</button>
+ </div>
+ <h2>Your sheets</h2>
+ <ul id="list"></ul>
+ <h2>Save to GitHub</h2>
+ <div id="gh">
+  <p id="ghs" class="ghs">Not connected. Your writing is saved only in this browser.</p>
+  <form id="ghf" autocomplete="off">
+   <label>GitHub username<input id="gho" autocapitalize="off" spellcheck="false"></label>
+   <label>Private repository<input id="ghr" value="drafts" autocapitalize="off" spellcheck="false"></label>
+   <label>Access token<input id="ghk" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+   <button class="pill" type="submit">Connect</button>
+  </form>
+  <div id="ghon" class="row" hidden>
+   <button class="pill" id="ghsync">Save to GitHub now</button>
+   <button class="pill" id="ghpull">Get latest from GitHub</button>
+   <button class="pill" id="ghoff">Disconnect</button>
+  </div>
+ </div>
+ <p id="note">Everything saves on its own in this browser, and to GitHub once you connect. The token stays in this browser only. Deleting a sheet here leaves its GitHub copy in place.</p>
+</aside>
+<div id="toast" role="status"></div>
+<div id="grain" aria-hidden="true"></div>
+<div id="m" aria-hidden="true"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), t=$('t'), m=$('m'), root=document.documentElement;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+
+let prefs=Object.assign({sound:true,font:'elite',fs:innerWidth<560?17:19,lamp:0},store.get('tw.prefs',{}));
+let sheets=store.get('tw.sheets',[]);
+let curId=store.get('tw.current',null);
+const now=()=>Date.now();
+const mk=()=>({id:'s'+now().toString(36)+Math.random().toString(36).slice(2,6),text:'',created:now(),updated:now()});
+const hot=window.claude?.hot;
+if(hot?.data?.text!=null&&!sheets.length){const s=mk();s.text=hot.data.text;sheets.push(s);curId=s.id}
+if(!sheets.length){const s=mk();sheets.push(s);curId=s.id}
+let cur=sheets.find(s=>s.id===curId)||sheets[0];
+
+function savePrefs(){store.set('tw.prefs',prefs)}
+function applyPrefs(){
+ root.style.setProperty('--fs',prefs.fs+'px');
+ root.style.setProperty('--font',prefs.font==='elite'?"'Special Elite','Courier Prime','Courier New',monospace":"'Courier Prime','Courier New',monospace");
+ $('snd').setAttribute('aria-pressed',prefs.sound);$('snd').textContent=prefs.sound?'Sound on':'Sound off';
+ $('fnt').textContent=prefs.font==='elite'?'Worn type':'Clean type';
+ document.body.classList.remove('l0','l1','l2');document.body.classList.add('l'+prefs.lamp);
+ place(false);
+}
+
+/* ---------- saving ---------- */
+let saveT, stT;
+const words=s=>(s.match(/\S+/g)||[]).length;
+function status(msg){$('st').textContent=msg||(words(t.value)+' words')}
+function save(){
+ if(cur.text!==t.value){cur.text=t.value;cur.updated=now();cur.dirty=true}
+ const ok=store.set('tw.sheets',sheets)&&store.set('tw.current',cur.id);
+ status(ok?(gh?'Saved':'Saved in browser')+' · '+words(t.value)+' words':'Not saved: this browser blocks storage');
+ queueSync();
+ clearTimeout(stT);stT=setTimeout(()=>status(),2500);
+}
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(save,500)}
+addEventListener('pagehide',save);
+hot?.snapshot(()=>({text:t.value}));
+
+/* ---------- typewriter scrolling: keep the line you type in the lamplight ---------- */
+let kb=false;
+function vh(){return window.visualViewport?visualViewport.height:innerHeight}
+function place(smooth){
+ const h=vh(), target=Math.round(h*(kb?0.42:0.62));
+ const cs=getComputedStyle(t), lh=parseFloat(cs.lineHeight)||prefs.fs*1.8;
+ t.style.paddingTop=target+'px';t.style.paddingBottom=Math.max(80,h-target-lh)+'px';
+ m.style.width=t.clientWidth+'px';m.style.paddingLeft=cs.paddingLeft;m.style.paddingRight=cs.paddingRight;m.style.paddingTop=target+'px';
+ const pos=t.selectionEnd??t.value.length;
+ m.textContent=t.value.slice(0,pos);const sp=document.createElement('span');sp.textContent='\u200b';m.appendChild(sp);
+ const want=Math.max(0,sp.offsetTop-target);
+ if(Math.abs(t.scrollTop-want)>1)t.scrollTo({top:want,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
+ root.style.setProperty('--ly',(target+lh/2)+'px');
+}
+function fit(){
+ const v=window.visualViewport;
+ kb=!!v&&v.height<innerHeight*0.78;
+ document.body.classList.toggle('kb',kb);
+ root.style.setProperty('--vh',vh()+'px');
+ $('desk').style.top=(v?v.offsetTop:0)+'px';
+ place(false);
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
+addEventListener('resize',fit);
+
+/* ---------- sound, made in the browser ---------- */
+let ac,noise;
+function ctx(){
+ if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();
+  noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){return null}}
+ if(ac.state==='suspended')ac.resume();return ac;
+}
+function key(kind,when){
+ const a=ctx();if(!a)return;const t0=(when||a.currentTime);
+ const sp=kind==='space',bk=kind==='back';
+ const s=a.createBufferSource();s.buffer=noise;
+ const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=sp?850:bk?1500:2000+Math.random()*1200;f.Q.value=sp?1.6:3.5;
+ const g=a.createGain();g.gain.setValueAtTime(sp?.55:.4,t0);g.gain.exponentialRampToValueAtTime(.001,t0+(sp?.09:.045));
+ s.connect(f).connect(g).connect(a.destination);s.start(t0,Math.random()*.8);s.stop(t0+.12);
+ const o=a.createOscillator(),og=a.createGain();o.type='triangle';o.frequency.value=sp?110:150+Math.random()*40;
+ og.gain.setValueAtTime(sp?.22:.14,t0);og.gain.exponentialRampToValueAtTime(.001,t0+.05);o.connect(og).connect(a.destination);o.start(t0);o.stop(t0+.06);
+}
+function bell(){
+ const a=ctx();if(!a)return;const t0=a.currentTime;
+ for(let i=0;i<7;i++)key('back',t0+i*.035);
+ [2093,4186].forEach((fq,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=fq;
+  g.gain.setValueAtTime(0,t0+.26);g.gain.linearRampToValueAtTime(i?.05:.16,t0+.27);g.gain.exponentialRampToValueAtTime(.0008,t0+1.5);
+  o.connect(g).connect(a.destination);o.start(t0+.26);o.stop(t0+1.6)});
+}
+function feed(){const a=ctx();if(!a)return;const t0=a.currentTime;for(let i=0;i<14;i++)key('back',t0+i*.028)}
+
+/* ---------- typing ---------- */
+let idle;
+t.addEventListener('input',e=>{
+ if(prefs.sound){const it=e.inputType||'';
+  if(it==='insertLineBreak'||it==='insertParagraph'||(e.data==null&&/\n$/.test(t.value.slice(0,t.selectionEnd))&&it!=='deleteContentBackward'))bell();
+  else if(it.startsWith('delete'))key('back');
+  else if(e.data===' ')key('space');
+  else key('key');}
+ document.body.classList.add('typing');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.remove('typing'),2500);
+ place(true);queueSave();
+});
+['click','keyup'].forEach(ev=>t.addEventListener(ev,e=>{if(ev==='keyup'&&!/Arrow|Home|End|Page/.test(e.key))return;place(true)}));
+t.addEventListener('focus',()=>setTimeout(fit,300));
+addEventListener('pointermove',()=>document.body.classList.remove('typing'));
+addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();toast('Saved in this browser')}
+ if(e.key==='Escape')panel(false);
+});
+
+/* ---------- controls ---------- */
+$('snd').onclick=()=>{prefs.sound=!prefs.sound;if(prefs.sound)key('key');savePrefs();applyPrefs()};
+$('fnt').onclick=()=>{prefs.font=prefs.font==='elite'?'prime':'elite';savePrefs();applyPrefs()};
+$('sm').onclick=()=>{prefs.fs=Math.max(16,prefs.fs-1);savePrefs();applyPrefs()};
+$('lg').onclick=()=>{prefs.fs=Math.min(30,prefs.fs+1);savePrefs();applyPrefs()};
+$('lamp').onclick=()=>{prefs.lamp=(prefs.lamp+1)%3;if(prefs.sound)key('space');savePrefs();applyPrefs();
+ toast(['Lamp on','Lamp dimmed','Room light on'][prefs.lamp]);t.focus({preventScroll:true})};
+
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+
+function panel(open){$('panel').classList.toggle('open',open);if(open){save();list()}}
+$('menu').onclick=()=>panel(true);$('close').onclick=()=>panel(false);
+
+const firstLine=s=>(s.text.split('\n').find(l=>l.trim())||'').trim().replace(/^#+\s*/,'');
+const fmt=ms=>new Date(ms).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function list(){
+ const ul=$('list');ul.textContent='';
+ [...sheets].sort((a,b)=>b.updated-a.updated).forEach(s=>{
+  const li=document.createElement('li');if(s.id===cur.id)li.className='cur';
+  const o=document.createElement('button');o.className='open';
+  const b=document.createElement('b');b.textContent=firstLine(s)||'Blank sheet';
+  const sm=document.createElement('small');sm.textContent=fmt(s.updated)+' · '+words(s.text)+' words';
+  o.append(b,sm);o.onclick=()=>{openSheet(s);panel(false)};
+  const d=document.createElement('button');d.className='del';d.textContent='Delete';
+  d.onclick=()=>{if(d.dataset.sure){remove(s)}else{d.dataset.sure=1;d.textContent='Sure?';setTimeout(()=>{delete d.dataset.sure;d.textContent='Delete'},3000)}};
+  li.append(o,d);ul.appendChild(li);
+ });
+}
+function openSheet(s){save();cur=s;t.value=s.text;store.set('tw.current',s.id);t.setSelectionRange(t.value.length,t.value.length);status();place(false);t.focus({preventScroll:true})}
+function remove(s){sheets=sheets.filter(x=>x!==s);if(!sheets.length)sheets.push(mk());if(s===cur){cur=sheets[0];t.value=cur.text}store.set('tw.sheets',sheets);store.set('tw.current',cur.id);list();status();place(false)}
+$('new').onclick=()=>{save();const s=mk();sheets.push(s);if(prefs.sound)feed();openSheet(s);panel(false);save();toast('Fresh sheet')};
+
+function slug(s){const f=firstLine(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+ const d=new Date(s.updated),p=n=>String(n).padStart(2,'0');return (f||'sheet')+'-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function download(name,text,type){
+ if(framed)toast('Downloads work once the page is on GitHub. Use Copy text here.');
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){toast('Download did not start. Use Copy text.')}
+}
+$('dtxt').onclick=()=>{save();download(slug(cur)+'.txt',cur.text,'text/plain')};
+$('dmd').onclick=()=>{save();download(slug(cur)+'.md',cur.text,'text/markdown')};
+$('dall').onclick=()=>{save();const all=[...sheets].sort((a,b)=>a.created-b.created).map(s=>'<!-- '+fmt(s.updated)+' -->\n\n'+s.text).join('\n\n---\n\n');
+ download('typewriter-all-sheets.md',all,'text/markdown')};
+$('cp').onclick=async()=>{save();try{await navigator.clipboard.writeText(cur.text);toast('Copied')}catch(e){
+ t.focus();t.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Select the text and copy it yourself')}}};
+
+/* ---------- GitHub: each sheet is a Markdown file in a private repo ---------- */
+let gh=store.get('tw.gh',null), syncT, busy=false, again=false;
+const encp=p=>p.split('/').map(encodeURIComponent).join('/');
+const b64=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
+const unb64=c=>new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
+function api(path,opt={}){
+ return fetch('https://api.github.com/repos/'+encodeURIComponent(gh.owner)+'/'+encodeURIComponent(gh.repo)+path,{...opt,cache:'no-store',
+  headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+}
+function ghMsg(msg,kind){const el=$('ghs');el.textContent=msg;el.className='ghs'+(kind?' '+kind:'')}
+function ghUI(){
+ $('ghf').hidden=!!gh;$('ghon').hidden=!gh;
+ if(gh)ghMsg('Connected to '+gh.owner+'/'+gh.repo+'. Sheets save there a few seconds after you stop typing.','good');
+ else ghMsg(framed?'GitHub saving works once this page is on GitHub Pages. This preview can\'t reach GitHub.':'Not connected. Your writing is saved only in this browser.');
+}
+function persist(){store.set('tw.sheets',sheets)}
+function pathFor(s){const d=new Date(s.created),p=n=>String(n).padStart(2,'0');
+ const f=firstLine(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'sheet';
+ return 'sheets/'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+f+'-'+s.id.slice(-4)+'.md'}
+async function push(s){
+ if(!s.path)s.path=pathFor(s);
+ const sent=s.text, body={message:(s.sha?'Update ':'Add ')+s.path.split('/').pop(),content:b64(sent)};
+ if(s.sha)body.sha=s.sha;
+ let r=await api('/contents/'+encp(s.path),{method:'PUT',body:JSON.stringify(body)});
+ if(r.status===409||r.status===422){const g=await api('/contents/'+encp(s.path));if(g.ok){body.sha=(await g.json()).sha;r=await api('/contents/'+encp(s.path),{method:'PUT',body:JSON.stringify(body)})}}
+ if(!r.ok)throw new Error(String(r.status));
+ s.sha=(await r.json()).content.sha;if(s.text===sent)s.dirty=false;s.synced=now();persist();
+}
+function why(e){const c=e&&e.message;return c==='401'?'GitHub didn\'t accept the token. It may have expired.':c==='403'?'The token isn\'t allowed to write to this repository.':c==='404'?'Can\'t find the repository, or the token can\'t see it.':'Couldn\'t reach GitHub. I\'ll try again when you type.'}
+async function syncAll(){
+ if(!gh)return;if(busy){again=true;return}busy=true;
+ try{let n=0;for(const s of sheets)if(s.dirty&&s.text.trim()){await push(s);n++}
+  if(n){status('Saved to GitHub');clearTimeout(stT);stT=setTimeout(()=>status(),2500)}
+  ghUI();
+ }catch(e){ghMsg(why(e),'bad');status('Not on GitHub yet')}
+ busy=false;if(again){again=false;queueSync()}
+}
+function queueSync(){if(!gh)return;clearTimeout(syncT);syncT=setTimeout(syncAll,5000)}
+async function pull(){
+ if(!gh)return;
+ try{
+  const r=await api('/contents/sheets');if(r.status===404)return;if(!r.ok)throw new Error(String(r.status));
+  const files=(await r.json()).filter(f=>f.type==='file'&&/\.md$/.test(f.name));let changed=0;
+  for(const f of files){
+   const local=sheets.find(s=>s.path===f.path);
+   if(local&&(local.sha===f.sha||local.dirty))continue;
+   const g=await api('/contents/'+encp(f.path));if(!g.ok)continue;const j=await g.json();const text=unb64(j.content);
+   if(local){local.text=text;local.sha=j.sha;local.updated=now()}
+   else{const s=mk();s.text=text;s.path=f.path;s.sha=j.sha;s.dirty=false;sheets.push(s)}
+   changed++;
+  }
+  if(changed){persist();if(t.value!==cur.text){t.value=cur.text;place(false)}status(changed+' sheet'+(changed>1?'s':'')+' updated from GitHub');clearTimeout(stT);stT=setTimeout(()=>status(),3000);if($('panel').classList.contains('open'))list()}
+ }catch(e){ghMsg(why(e),'bad')}
+}
+$('ghf').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const owner=$('gho').value.trim().replace(/^@/,''),repo=$('ghr').value.trim(),token=$('ghk').value.trim();
+ if(!owner||!repo||!token){ghMsg('Fill in all three boxes.','bad');return}
+ if(framed){ghUI();return}
+ ghMsg('Checking…');gh={owner,repo,token};
+ try{const r=await api('');if(!r.ok)throw new Error(String(r.status));const j=await r.json();
+  if(!j.private){gh=null;ghMsg('That repository is public, so anyone could read your drafts. Make it private, or pick a private one.','bad');return}
+  store.set('tw.gh',gh);$('ghk').value='';sheets.forEach(s=>{if(s.text.trim()&&!s.sha)s.dirty=true});persist();
+  ghUI();await pull();await syncAll();
+ }catch(err){gh=null;ghMsg(why(err),'bad')}
+});
+$('ghsync').onclick=()=>{save();sheets.forEach(s=>{if(s.text.trim()&&!s.sha)s.dirty=true});syncAll()};
+$('ghpull').onclick=()=>pull();
+$('ghoff').onclick=()=>{gh=null;try{localStorage.removeItem('tw.gh')}catch(e){}ghUI();status()};
+addEventListener('online',()=>queueSync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();if(gh)syncAll()}else if(gh)pull()});
+
+/* ---------- start ---------- */
+t.value=cur.text;
+applyPrefs();fit();status();ghUI();
+if(gh)pull().then(syncAll);
+t.setSelectionRange(t.value.length,t.value.length);
+document.fonts?.ready.then(()=>place(false));
+if(innerWidth>700)t.focus({preventScroll:true});
+}
+</script>
+</body>
+</html>
